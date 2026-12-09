@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRAWER$ pitch video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* 1920x1080 stage, scaled to the window. Timeline in seconds drives every element (data-at = absolute second it appears). */
+:root{--cream:#FFF8EC;--ink:#1B1530;--green:#00C27A;--coral:#FF5A5F;--sun:#FFC83D;--violet:#7B5CFF;--sky:#2FA8FF;--grad:linear-gradient(120deg,#7B5CFF 0%,#E0469B 55%,#FF8A3D 100%)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#111;color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0 0 var(--ui,150px) 0;overflow:hidden}
+body.rec #wrap{inset:0}
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;overflow:hidden;background:var(--cream);transform-origin:center}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s}
+.scene.on{opacity:1;visibility:visible}
+.grad{background:var(--grad);color:#fff}
+[data-at]{opacity:0;transform:translateY(28px) scale(.98);transition:opacity .45s,transform .55s cubic-bezier(.2,1.4,.4,1)}
+[data-at].in,[data-count]{opacity:1;transform:none}
+.pop[data-at]{transform:scale(.3) rotate(-14deg)}.pop[data-at].in{transform:rotate(-6deg)}
+h1{font-size:120px;line-height:1;margin:0;font-weight:800;letter-spacing:-.03em}
+h2{font-size:76px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.lbl{font-size:28px;font-weight:700;opacity:.7}
+.src{font-size:22px;opacity:.6;margin-top:10px;font-weight:500}
+.logo{font-weight:800;letter-spacing:-.02em}
+/* captions */
+#cap{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);max-width:1500px;text-align:center;font-size:44px;font-weight:700;line-height:1.25;color:#fff;background:rgba(20,14,40,.82);padding:14px 30px;border-radius:18px;z-index:9}
+#cap:empty{display:none}
+/* phone frame for screen recordings */
+.phone{position:absolute;width:396px;height:830px;border-radius:60px;background:#14102a;padding:16px;box-shadow:0 40px 90px rgba(40,20,90,.35),0 0 0 3px #2c2450 inset}
+.phone .screen{width:100%;height:100%;border-radius:50px;overflow:hidden;background:#fff;position:relative}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.slot-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:40px;font-size:30px;font-weight:700;color:#7B5CFF;background:repeating-linear-gradient(45deg,#f3eeff 0 22px,#fff 22px 44px)}
+.slot-empty small{display:block;font-size:22px;color:#6b6585;margin-top:12px;font-weight:500}
+/* hook + close drawer */
+.drawer{position:absolute;left:260px;top:150px;width:900px;height:760px}
+.tag{position:absolute;background:var(--sun);color:var(--ink);font-size:84px;font-weight:800;padding:14px 34px 14px 60px;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.tag::before{content:'';position:absolute;left:20px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--cream)}
+.ticker{position:absolute;color:var(--coral);font-size:88px;font-weight:800}
+/* cards */
+.cards{position:absolute;left:120px;right:120px;top:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+.card{background:#fff;border-radius:36px;padding:44px;box-shadow:0 20px 50px rgba(60,30,120,.12)}
+.card b{display:block;font-size:46px;margin-top:22px}
+.card span{font-size:28px;color:#5b5575}
+.stat{background:#fff;border-radius:36px;padding:40px 44px;box-shadow:0 20px 50px rgba(60,30,120,.12)}
+.stat .n{font-size:110px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.stat p{font-size:32px;margin:12px 0 0;font-weight:600}
+/* steps */
+.steps{display:flex;flex-direction:column;gap:30px;margin-top:60px}
+.step{display:flex;align-items:center;gap:30px;font-size:50px;font-weight:800;background:rgba(255,255,255,.16);border-radius:30px;padding:26px 36px}
+.step i{font-style:normal;width:84px;height:84px;border-radius:50%;background:#fff;color:#7B5CFF;display:grid;place-items:center;font-size:44px;flex:none}
+/* demo callouts */
+.callouts{position:absolute;left:130px;top:210px;width:1050px;display:flex;flex-direction:column;gap:26px}
+.co{font-size:54px;font-weight:800;line-height:1.1;padding:22px 34px;border-radius:26px;background:#fff;box-shadow:0 14px 34px rgba(60,30,120,.1);border-left:16px solid var(--violet)}
+.co.g{border-color:var(--green)}.co.r{border-color:var(--coral)}.co.y{border-color:var(--sun)}.co.b{border-color:var(--sky)}
+.kicker{position:absolute;left:130px;top:100px;font-size:34px;font-weight:800;color:var(--violet)}
+.kicker::before{content:'';display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--coral);margin-right:14px;vertical-align:2px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+/* AI diagram */
+.ai{position:absolute;left:110px;top:230px;width:1180px;display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:start}
+.ai .col{background:#fff;border-radius:32px;padding:34px;box-shadow:0 18px 44px rgba(60,30,120,.12);min-height:520px}
+.ai h3{margin:0 0 18px;font-size:58px;font-weight:800}
+.ai li{font-size:29px;margin:10px 0;font-weight:600;list-style:none}
+.ai li::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:currentColor;margin-right:14px;vertical-align:4px;opacity:.5}
+.arrow{align-self:center;height:6px;background:var(--ink);opacity:.25;position:relative;margin:0 8px}
+.arrow::after{content:'';position:absolute;right:-4px;top:-11px;border:14px solid transparent;border-left-color:var(--ink)}
+/* impact */
+.imp{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.imp .stat{padding:26px 34px}.imp .stat .n{font-size:80px}
+.imp .stat p{font-size:28px}
+.sim{display:inline-block;font-size:24px;font-weight:700;background:var(--sun);border-radius:12px;padding:6px 16px;margin-top:18px}
+/* UI below the stage (hidden while recording) */
+#ui{position:fixed;left:0;right:0;bottom:0;height:150px;background:#1c1830;color:#eee;font:14px/1.4 system-ui,sans-serif;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+body.rec #ui{display:none}
+#ui .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#ui button{font:600 14px system-ui;padding:8px 14px;border-radius:10px;border:0;background:#7B5CFF;color:#fff;cursor:pointer;min-height:36px}
+#ui button.alt{background:#3a3356}
+#ui input[type=range]{flex:1}
+#time{font-variant-numeric:tabular-nums;min-width:110px}
+#panel{position:fixed;right:16px;bottom:166px;width:520px;max-height:calc(100vh - 190px);overflow:auto;background:#fff;color:#1b1530;border-radius:16px;padding:18px 20px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.4);display:none}
+#panel.open{display:block}
+body.rec #panel{display:none}
+#panel h4{margin:14px 0 6px;font-size:15px}
+#panel label{display:block;margin:6px 0 2px;font-weight:600}
+#panel input[type=text],#panel input[type=number],#panel textarea{width:100%;font:15px system-ui;padding:7px 9px;border:1px solid #ccc;border-radius:8px}
+.slotrow{display:grid;grid-template-columns:1fr auto 70px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee}
+.slotrow .ok{color:#00a066;font-weight:700}
+@media (prefers-reduced-motion:reduce){[data-at]{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<!-- 0:00–0:15 HOOK -->
+<section class="scene" data-s="0" data-e="15">
+  <svg class="drawer" viewBox="0 0 900 760" aria-hidden="true">
+    <rect x="40" y="40" width="820" height="700" rx="34" fill="#E9DCC6"/>
+    <rect x="80" y="420" width="740" height="280" rx="20" fill="#D7C4A5"/>
+    <rect x="80" y="90" width="740" height="290" rx="20" fill="#CDB792"/>
+    <g id="dr">
+      <path d="M20 330 h860 l-40 230 h-780z" fill="#B8956A"/>
+      <path d="M20 330 h860 v40 h-860z" fill="#C9A77C"/>
+      <rect x="380" y="455" width="140" height="18" rx="9" fill="#8A6A45"/>
+      <rect x="150" y="250" width="120" height="210" rx="22" fill="#2B2440" transform="rotate(-12 210 355)"/>
+      <rect x="162" y="266" width="96" height="170" rx="12" fill="#4B3F75" transform="rotate(-12 210 355)"/>
+      <path d="M330 320 c40 -90 120 -40 90 0 s60 80 120 -10 s90 -40 120 20" stroke="#2B2440" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <circle cx="690" cy="300" r="34" fill="#fff"/><circle cx="752" cy="318" r="30" fill="#f2f2f2"/>
+      <rect x="480" y="250" width="110" height="80" rx="14" fill="#FF8A3D"/>
+    </g>
+  </svg>
+  <div class="tag pop" style="left:330px;top:250px" data-at="6">$190</div>
+  <div class="ticker" style="left:1200px;top:330px" data-at="8.5"><span data-count="5.70" data-from="0" data-at="8.5" data-dur="2" data-fmt="dec2" data-prefix="−$"></span> / month</div>
+  <div class="lbl" style="position:absolute;left:1200px;top:450px;font-size:36px;max-width:600px" data-at="10">An old iPhone 11, losing value every month it waits.</div>
+</section>
+
+<!-- 0:15–0:45 WHO + WHY -->
+<section class="scene" data-s="15" data-e="31.5">
+  <h2 style="position:absolute;left:120px;top:110px" data-at="15.5">For everyday households</h2>
+  <div class="cards">
+    <div class="card" data-at="19"><svg width="120" height="100" viewBox="0 0 120 100"><circle cx="34" cy="30" r="18" fill="#7B5CFF"/><circle cx="84" cy="30" r="18" fill="#FF5A5F"/><circle cx="60" cy="56" r="12" fill="#FFC83D"/><rect x="14" y="54" width="40" height="44" rx="16" fill="#7B5CFF"/><rect x="64" y="54" width="40" height="44" rx="16" fill="#FF5A5F"/><rect x="48" y="72" width="24" height="28" rx="10" fill="#FFC83D"/></svg><b>Busy families</b><span>A storeroom full of outgrown things</span></div>
+    <div class="card" data-at="20.5"><svg width="120" height="100" viewBox="0 0 120 100"><rect x="10" y="40" width="70" height="56" rx="8" fill="#D7C4A5"/><path d="M10 40 l35 -18 l35 18" fill="#B8956A"/><circle cx="98" cy="26" r="14" fill="#2FA8FF"/><rect x="86" y="44" width="24" height="52" rx="10" fill="#2FA8FF"/></svg><b>Seniors downsizing</b><span>Decades of stuff, one smaller flat</span></div>
+    <div class="card" data-at="22"><svg width="120" height="100" viewBox="0 0 120 100"><circle cx="40" cy="24" r="16" fill="#00C27A"/><rect x="26" y="44" width="30" height="52" rx="12" fill="#00C27A"/><rect x="62" y="48" width="48" height="48" rx="10" fill="#FFC83D"/><path d="M62 62 h48" stroke="#E0A92A" stroke-width="6"/></svg><b>Students moving out</b><span>A hostel room to clear by Friday</span></div>
+  </div>
+  <div class="lbl" style="position:absolute;left:120px;top:760px;font-size:44px;opacity:1;max-width:1600px" data-at="23.5">They don't know what it's worth. Selling is a hassle. Broken things have nowhere to go.</div>
+</section>
+<section class="scene" data-s="31.5" data-e="45">
+  <h2 style="position:absolute;left:120px;top:110px">Meanwhile, in Singapore</h2>
+  <div style="position:absolute;left:120px;right:120px;top:290px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px">
+    <div class="stat" data-at="31.7"><div class="n" style="color:var(--violet)"><span data-count="60000" data-at="31.7" data-dur="1.5" data-fmt="int"></span></div><p>tonnes of e-waste a year, about 70 phones per person</p><div class="src">Source: NEA (2016 study)</div></div>
+    <div class="stat" data-at="35"><div class="n" style="color:var(--coral)">2035</div><p>Semakau, Singapore's only landfill, expected to be full</p><div class="src">Source: MSE</div></div>
+    <div class="stat" data-at="40"><div class="n" style="color:var(--ink)"><span data-count="11" data-at="40" data-dur="1.2" data-fmt="int" data-suffix="%"></span></div><p>domestic recycling rate, 2024 and 2025</p><div class="src">Source: NEA waste statistics</div></div>
+  </div>
+</section>
+
+<!-- 0:45–1:00 SOLUTION -->
+<section class="scene grad" data-s="45" data-e="60">
+  <div style="position:absolute;left:130px;top:150px;width:1120px">
+    <h1 class="logo" data-at="45.3">DRAWER$</h1>
+    <div style="font-size:40px;font-weight:600;margin-top:14px;opacity:.9" data-at="46">Your home is a portfolio. Stop letting it depreciate.</div>
+    <div class="steps">
+      <div class="step" data-at="48.5"><i>1</i>Snap a photo</div>
+      <div class="step" data-at="51"><i>2</i>See what it's worth, and what waiting costs</div>
+      <div class="step" data-at="55"><i>3</i>Sell, fix, swap or give away in one tap</div>
+    </div>
+  </div>
+  <div class="phone" style="right:190px;top:44px" data-slot="a"></div>
+</section>
+
+<!-- 1:00–2:05 LIVE DEMO -->
+<section class="scene" data-s="60" data-e="72">
+  <div class="kicker">Live prototype · real footage</div>
+  <div class="callouts">
+    <div class="co" data-at="60.5">A real photo of my room</div>
+    <div class="co b" data-at="64">AI finds every item</div>
+    <div class="co g" data-at="68">Brand, model and a Singapore resale price</div>
+  </div>
+  <div class="phone" style="right:260px;top:44px" data-slot="c"></div>
+</section>
+<section class="scene" data-s="72" data-e="87">
+  <div class="kicker">Live prototype · real footage</div>
+  <div class="callouts">
+    <div class="co g" data-at="72.5"><span data-count="1004" data-at="72.5" data-dur="1.4" data-fmt="int" data-prefix="$"></span> found at home</div>
+    <div class="co r" data-at="76">−$23.74 every month it waits</div>
+    <div class="co y" data-at="79.5">"Do this first": one clear next step</div>
+    <div class="co r" data-at="82">Swollen power bank flagged as a fire risk</div>
+  </div>
+  <div class="phone" style="right:260px;top:44px" data-slot="b"></div>
+</section>
+<section class="scene" data-s="87" data-e="105">
+  <div class="kicker">Live prototype · real footage</div>
+  <div class="callouts">
+    <div class="co" data-at="87.5">One clear answer, in plain words</div>
+    <div class="co b" data-at="91">Correct the AI's guess</div>
+    <div class="co y" data-at="93.2">Advice read aloud</div>
+    <div class="co g" data-at="95.5">A ready-made ad and a bundle tip</div>
+    <div class="co" data-at="100">Where to drop off e-waste</div>
+  </div>
+  <div class="phone" style="right:260px;top:44px" data-slot="d"></div>
+</section>
+<section class="scene" data-s="105" data-e="118">
+  <div class="kicker">Live prototype · real footage</div>
+  <div class="callouts">
+    <div class="co" data-at="105.5">Built-in second-hand market</div>
+    <div class="co b" data-at="107.5">Offer → accept → sold</div>
+    <div class="co g" data-at="110">Impact, badges and a block leaderboard</div>
+  </div>
+  <div class="phone" style="right:260px;top:44px" data-slot="fg"></div>
+</section>
+<section class="scene" data-s="118" data-e="125">
+  <div class="kicker">Live prototype · real footage</div>
+  <div class="callouts" style="top:300px">
+    <div class="co" data-at="118.3">English</div>
+    <div class="co b" data-at="119.6">中文</div>
+    <div class="co g" data-at="120.9">Bahasa Melayu</div>
+    <div class="co y" data-at="122.2">தமிழ்</div>
+  </div>
+  <div class="phone" style="right:260px;top:44px" data-slot="h"></div>
+</section>
+
+<!-- 2:05–2:25 WHAT THE AI DOES -->
+<section class="scene" data-s="125" data-e="145">
+  <h2 style="position:absolute;left:110px;top:90px" data-at="125.2">What the AI does</h2>
+  <div class="ai">
+    <div class="col" style="color:var(--sky)" data-at="128.5"><h3>Sees</h3><ul style="padding:0;margin:0;color:var(--ink)"><li>Items and brands</li><li>Model and condition</li><li>Hazards</li><li>From a room photo or a label</li></ul></div>
+    <div class="arrow" data-at="133.3"></div>
+    <div class="col" style="color:var(--green)" data-at="133.5"><h3>Values</h3><ul style="padding:0;margin:0;color:var(--ink)"><li>Resale price in SGD</li><li>How fast it loses value</li><li>The best time to sell</li></ul></div>
+    <div class="arrow" data-at="137.3"></div>
+    <div class="col" style="color:var(--coral)" data-at="137.5"><h3>Acts</h3><ul style="padding:0;margin:0;color:var(--ink)"><li>Picks the best next life</li><li>Writes the ad</li><li>Suggests bundles</li><li>Coaches repairs</li><li>Checks before you buy</li></ul></div>
+  </div>
+  <div class="phone" style="right:130px;top:44px" data-slot="e"></div>
+</section>
+
+<!-- 2:25–2:50 IMPACT -->
+<section class="scene" data-s="145" data-e="170">
+  <div style="position:absolute;left:120px;right:120px;top:46px">
+    <h2 data-at="145.3">One example home</h2>
+    <div class="imp" style="margin-top:30px">
+      <div class="stat" data-at="145.6"><div class="n" style="color:var(--green)"><span data-count="1004" data-at="145.6" data-dur="1.5" data-fmt="int" data-prefix="$"></span></div><p>found</p></div>
+      <div class="stat" data-at="146.2"><div class="n" style="color:var(--coral)">$23.74</div><p>a month lost by waiting</p></div>
+      <div class="stat" data-at="146.8"><div class="n"><span data-count="36" data-at="146.8" data-dur="1.3" data-fmt="int"></span> kg</div><p>kept from incineration</p></div>
+      <div class="stat" data-at="147.4"><div class="n" style="color:var(--violet)"><span data-count="843" data-at="147.4" data-dur="1.5" data-fmt="int"></span> kg</div><p>CO₂ avoided</p></div>
+    </div>
+    <h2 style="margin-top:30px" data-at="150">× 10,000 homes</h2>
+    <div class="imp" style="margin-top:30px;grid-template-columns:repeat(3,1fr)">
+      <div class="stat" data-at="150.4"><div class="n" style="color:var(--green)">$<span data-count="10" data-at="150.4" data-dur="1.6" data-fmt="int"></span>M</div><p>back in people's pockets</p></div>
+      <div class="stat" data-at="155.5"><div class="n"><span data-count="364" data-at="155.5" data-dur="1.5" data-fmt="int"></span> t</div><p>kept out of the incinerator</p></div>
+      <div class="stat" data-at="156.2"><div class="n" style="color:var(--violet)"><span data-count="8430" data-at="156.2" data-dur="1.6" data-fmt="int"></span> t</div><p>CO₂ avoided</p></div>
+    </div>
+    <div class="sim" data-at="150.4">Simulation based on the prototype's example home</div>
+    <div id="testers" style="margin-top:22px;font-size:40px;font-weight:800" data-at="160"></div>
+    <div id="quote" style="margin-top:12px;font-size:32px;font-style:italic;color:#4a4466" data-at="162"></div>
+  </div>
+</section>
+
+<!-- 2:50–3:00 CLOSE -->
+<section class="scene grad" data-s="170" data-e="180">
+  <svg style="position:absolute;left:150px;top:220px;width:620px" viewBox="0 0 900 760" aria-hidden="true">
+    <rect x="40" y="40" width="820" height="700" rx="34" fill="rgba(255,255,255,.22)"/>
+    <rect x="80" y="90" width="740" height="290" rx="20" fill="rgba(255,255,255,.3)"/>
+    <rect x="80" y="420" width="740" height="280" rx="20" fill="rgba(255,255,255,.3)"/>
+    <rect x="380" y="220" width="140" height="18" rx="9" fill="#fff"/><rect x="380" y="550" width="140" height="18" rx="9" fill="#fff"/>
+    <path d="M770 60 l14 30 l30 14 l-30 14 l-14 30 l-14 -30 l-30 -14 l30 -14z" fill="#FFC83D"/>
+  </svg>
+  <div style="position:absolute;left:900px;top:250px;width:900px">
+    <div style="font-size:52px;font-weight:700" data-at="170.5">Every home is a portfolio.</div>
+    <div style="font-size:52px;font-weight:700;opacity:.9" data-at="174.5">Let's stop letting it depreciate.</div>
+    <h1 class="logo" style="font-size:150px;margin-top:40px" data-at="177">DRAWER$</h1>
+    <div style="display:flex;gap:30px;align-items:center;margin-top:30px" data-at="177.5">
+      <div id="qr" style="background:#fff;padding:12px;border-radius:16px;display:none"></div>
+      <div><div id="link" style="font-size:34px;font-weight:700"></div><div id="team" style="font-size:30px;opacity:.9;margin-top:8px"></div></div>
+    </div>
+  </div>
+</section>
+
+<div id="cap" aria-live="polite"></div>
+</div></div>
+
+<div id="ui">
+  <div class="row">
+    <button id="play">▶ Play</button><button class="alt" id="restart">⟲ Start</button>
+    <span id="time">0:00.0 / 3:00</span>
+    <input type="range" id="scrub" min="0" max="180" step="0.1" value="0" aria-label="Timeline">
+    <button class="alt" id="setup">⚙ Clips & details</button>
+    <button id="record">⏺ Record video</button>
+  </div>
+  <div class="row" style="opacity:.75">Space: play/pause · ←/→: 2 s · Esc: stop recording mode · Clips are saved in this browser, so you only add them once.</div>
+</div>
+
+<div id="panel" role="dialog" aria-label="Clips and details">
+  <b style="font-size:17px">Clips and details</b>
+  <p style="margin:6px 0">Add your phone screen recordings (portrait). "Start at" skips into the clip, in seconds.</p>
+  <div id="slots"></div>
+  <h4>Audio</h4>
+  <div id="audios"></div>
+  <label><input type="checkbox" id="guide"> Guide voice (computer reads the captions, for timing practice; don't record with it on)</label>
+  <label><input type="checkbox" id="ding" checked> "Cha-ching" when money appears</label>
+  <h4>Fill these before export</h4>
+  <label for="f_testers">Testers line</label><input type="text" id="f_testers" placeholder="e.g. 12 testers · 92% understood their first screen in 5 seconds">
+  <label for="f_quote">Tester quote</label><input type="text" id="f_quote" placeholder='e.g. "I had no idea my old laptop was worth $300." (Mdm Tan, 64)'>
+  <label for="f_link">App link</label><input type="text" id="f_link" placeholder="e.g. github.com/jvschn/DRAWER-">
+  <label for="f_team">Team name</label><input type="text" id="f_team" placeholder="e.g. Team Drawers · HackRift 2026">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const DUR = 180;
+const SLOTS = [
+  ['a', 'a) Onboarding → Try an example home', 45, 60],
+  ['c', 'c) Scan a REAL room photo + label scan', 60, 72],
+  ['b', 'b) My stuff: $1,004, safety card, Do this first', 72, 87],
+  ['d', 'd) MacBook: edit, advice, 🔊, ad, bundle, where', 87, 105],
+  ['fg', 'f+g) Market offer → accept → Done → Impact', 105, 118],
+  ['h', 'h) Language switch', 118, 125],
+  ['e', 'e) Buy-Smart check', 125, 145],
+];
+const CUES = [
+  [0.5,4.5,"Raise your hand if there's an old phone in a drawer at home."],[4.5,7.5,'Most of us have one.'],[7.5,14.5,"And every month it sits there, it's losing money."],
+  [15.5,19,'DRAWER$ is for everyday households:'],[19,23.5,'busy families, seniors downsizing, students on the move.'],[23.5,27.5,"Their homes are full of things they don't use,"],
+  [27.5,31.5,"because they don't know what it's worth, selling is a hassle,"],[31.5,35,'and broken things have nowhere to go.'],
+  [35,40,"Meanwhile Singapore's only landfill is expected to be full around 2035,"],[40,44.5,'and household recycling is stuck at 11 percent.'],
+  [45.5,48.5,'So we built DRAWER$.'],[48.5,51,'Snap one photo.'],[51,55,'See what everything is worth, and what waiting costs you.'],[55,59.5,'Then give each thing its best next life in one tap.'],
+  [60,63.5,"Here's the real app."],[63.5,67.5,'I scan my room, and the AI finds each item,'],[67.5,71.8,"reads the brand and model, and prices it for Singapore's second-hand market."],
+  [72,76,'It tells me my stuff is worth over a thousand dollars,'],[76,79.5,"that I'm losing about twenty-four dollars a month,"],[79.5,82,'and what to do first.'],[82,86.8,'It even warns me my swollen power bank is a fire risk.'],
+  [87,91,'Every item gets one clear answer in plain words.'],[91,95.5,'I can correct the model, hear the advice read aloud,'],[95.5,100,'get a ready-made ad and a bundle tip,'],[100,104.8,'and see where to drop off e-waste.'],
+  [105,109.5,'Then I sell it on our built-in market,'],[109.5,117.8,'and my impact updates instantly, with badges and even a block leaderboard.'],[118,124.8,'And it works in English, Chinese, Malay and Tamil.'],
+  [125.2,128.5,'The AI does the three hard parts.'],[128.5,133.5,'It sees: items, brands, condition and hazards, from a room photo or a label.'],
+  [133.5,137.5,'It values: resale prices, how fast things lose value, and the best time to sell.'],[137.5,141,'And it acts: it picks the best next life, writes the ad, suggests bundles,'],
+  [141,143.8,'coaches repairs, and even checks things before you buy them.'],[143.8,145,'You can always correct it.'],
+  [145.3,150,'One example home had a thousand dollars of forgotten value.'],[150,155.5,"Across ten thousand homes, that's around ten million dollars back in people's pockets"],
+  [155.5,160,'and hundreds of tonnes kept out of the incinerator.'],[160,164.5,"It's free for users, works in any phone browser,"],[164.5,169.8,'and next we want to pilot it with an HDB town and e-waste partners.'],
+  [170.5,174.5,'Every home is a portfolio.'],[174.5,177,"Let's stop letting it depreciate."],[177,179.8,'This is DRAWER$.'],
+];
+const DINGS = [6, 72.5, 145.6, 150.4];
+
+/* ---------- storage: details in localStorage, clips in IndexedDB ---------- */
+const cfg = (() => { try { return JSON.parse(localStorage.getItem('pitch_cfg')) || {}; } catch { return {}; } })();
+const saveCfg = () => { try { localStorage.setItem('pitch_cfg', JSON.stringify(cfg)); } catch {} };
+let db = null;
+const idb = new Promise(res => { try { const r = indexedDB.open('pitch_clips', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => res(db = r.result); r.onerror = () => res(null); } catch { res(null); } });
+const putClip = (k, f) => db && db.transaction('clips', 'readwrite').objectStore('clips').put(f, k);
+const getClip = k => new Promise(res => { if (!db) return res(null); const r = db.transaction('clips').objectStore('clips').get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
+
+/* ---------- media ---------- */
+const media = {}; // key -> {el, start, end, trim, audio?}
+function mountVideo(key, file) {
+  const slot = SLOTS.find(s => s[0] === key), box = $(`[data-slot="${key}"]`);
+  box.innerHTML = '<div class="screen"></div>';
+  const scr = box.firstChild;
+  if (!file) { scr.innerHTML = `<div class="slot-empty"><div>Your recording goes here<small>${slot[1]}</small></div></div>`; delete media[key]; return; }
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(file);
+  scr.appendChild(v); media[key] = { el: v, start: slot[2], end: slot[3], key };
+}
+function mountAudio(key, file) {
+  if (media[key]) media[key].el.pause();
+  if (!file) { delete media[key]; return; }
+  const a = new Audio(URL.createObjectURL(file)); a.preload = 'auto';
+  a.volume = key === 'music' ? (cfg.musicVol ?? 0.22) : 1;
+  media[key] = { el: a, start: 0, end: DUR, key, audio: true };
+}
+function buildPanel() {
+  $('#slots').innerHTML = SLOTS.map(([k, label]) => `<div class="slotrow"><div><b>${label}</b> <span class="ok" id="ok_${k}"></span><br><input type="file" accept="video/*" data-clip="${k}"></div>
+    <label style="margin:0;font-weight:500">Start at</label><input type="number" min="0" step="0.5" value="${cfg['trim_' + k] || 0}" data-trim="${k}"></div>`).join('');
+  $('#audios').innerHTML = `<div class="slotrow"><div><b>Voiceover</b> (your recorded VO, 3:00) <span class="ok" id="ok_vo"></span><br><input type="file" accept="audio/*,video/*" data-clip="vo"></div><span></span><span></span></div>
+    <div class="slotrow"><div><b>Music</b> (royalty-free, ~110 BPM) <span class="ok" id="ok_music"></span><br><input type="file" accept="audio/*" data-clip="music"></div><label style="margin:0;font-weight:500">Volume</label><input type="number" min="0" max="1" step="0.05" value="${cfg.musicVol ?? 0.22}" id="mvol"></div>`;
+  ['f_testers', 'f_quote', 'f_link', 'f_team'].forEach(id => { $('#' + id).value = cfg[id] || ''; });
+  $('#guide').checked = !!cfg.guide; $('#ding').checked = cfg.ding !== false;
+}
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.clip) { const f = t.files[0]; if (!f) return; await idb; putClip(t.dataset.clip, f); load(t.dataset.clip, f); }
+  if (t.dataset.trim) { cfg['trim_' + t.dataset.trim] = +t.value || 0; saveCfg(); }
+  if (t.id === 'mvol') { cfg.musicVol = +t.value; saveCfg(); if (media.music) media.music.el.volume = cfg.musicVol; }
+  if (t.id === 'guide') { cfg.guide = t.checked; saveCfg(); }
+  if (t.id === 'ding') { cfg.ding = t.checked; saveCfg(); }
+});
+document.addEventListener('input', e => { if (/^f_/.test(e.target.id)) { cfg[e.target.id] = e.target.value; saveCfg(); fillDetails(); } });
+function load(k, f) {
+  if (k === 'vo' || k === 'music') mountAudio(k, f); else mountVideo(k, f);
+  const ok = $('#ok_' + k); if (ok) ok.textContent = f ? '✓ ' + (f.name || 'saved') : '';
+}
+function fillDetails() {
+  $('#testers').textContent = cfg.f_testers || '[__] testers · [__]% understood their first screen in 5 seconds';
+  $('#quote').textContent = cfg.f_quote || '[tester quote]';
+  $('#link').textContent = cfg.f_link || '[app link]';
+  $('#team').textContent = cfg.f_team || '[team name]';
+  const q = $('#qr'); q.innerHTML = '';
+  if (cfg.f_link && window.QRCode) { new QRCode(q, { text: /^https?:/.test(cfg.f_link) ? cfg.f_link : 'https://' + cfg.f_link, width: 170, height: 170 }); q.style.display = 'block'; } else q.style.display = 'none';
+}
+
+/* ---------- sound ---------- */
+let actx = null;
+function chaChing() {
+  if (!$('#ding').checked) return;
+  try {
+    actx = actx || new AudioContext(); const t0 = actx.currentTime;
+    [[1318, 0], [1760, .09], [2637, .18]].forEach(([f, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.18, t0 + d + .01); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .5);
+      o.connect(g).connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + .55);
+    });
+  } catch {}
+}
+function say(text) { if (!$('#guide').checked || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace('DRAWER$', 'drawers')); u.rate = 1.12; speechSynthesis.speak(u); }
+
+/* ---------- timeline ---------- */
+let t = 0, playing = false, last = 0, lastCue = -1, rec = null;
+const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+const counters = $$('[data-count]'), appear = $$('[data-at]:not([data-count])'), scenes = $$('.scene');
+function numFmt(v, f) { return f === 'dec2' ? v.toFixed(2) : Math.round(v).toLocaleString('en-US'); }
+function draw(jump) {
+  scenes.forEach(s => s.classList.toggle('on', t >= +s.dataset.s && t < +s.dataset.e));
+  appear.forEach(el => el.classList.toggle('in', t >= +el.dataset.at));
+  counters.forEach(el => {
+    const at = +el.dataset.at, d = +el.dataset.dur || 1.5, to = +el.dataset.count, from = +(el.dataset.from || 0);
+    const p = Math.min(1, Math.max(0, (t - at) / d)), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = (el.dataset.prefix || '') + numFmt(from + (to - from) * e, el.dataset.fmt) + (el.dataset.suffix || '');
+  });
+  // hook drawer slides open
+  const dr = $('#dr'); if (dr) dr.setAttribute('transform', `translate(0 ${Math.min(1, Math.max(0, (t - .3) / 1.2)) * 150})`);
+  const i = CUES.findIndex(c => t >= c[0] && t < c[1]);
+  $('#cap').textContent = i >= 0 ? CUES[i][2] : '';
+  if (i !== lastCue) { if (i >= 0 && playing && !jump) say(CUES[i][2]); lastCue = i; }
+  Object.values(media).forEach(m => {
+    const trim = m.audio ? 0 : (cfg['trim_' + m.key] || 0);
+    const local = t - m.start + trim, active = t >= m.start && t < m.end;
+    if (!active) { if (!m.el.paused) m.el.pause(); return; }
+    if (jump || Math.abs(m.el.currentTime - local) > .3) { try { m.el.currentTime = Math.max(0, local); } catch {} }
+    if (playing && m.el.paused) m.el.play().catch(() => {}); if (!playing && !m.el.paused) m.el.pause();
+  });
+  $('#time').textContent = `${fmt(t)} / 3:00`; $('#scrub').value = t;
+}
+function tick(now) {
+  if (playing) {
+    const prev = t; t = Math.min(DUR, t + (now - last) / 1000); last = now;
+    DINGS.forEach(d => { if (prev < d && t >= d) chaChing(); });
+    if (t >= DUR) { playing = false; $('#play').textContent = '▶ Play'; if (rec) rec.stop(); }
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+function setPlay(p) { playing = p; last = performance.now(); $('#play').textContent = p ? '❚❚ Pause' : '▶ Play'; if (!p && window.speechSynthesis) speechSynthesis.cancel(); draw(); }
+function seek(s) { t = Math.max(0, Math.min(DUR, s)); lastCue = -1; draw(true); }
+$('#play').onclick = () => setPlay(!playing);
+$('#restart').onclick = () => { seek(0); };
+$('#scrub').oninput = e => seek(+e.target.value);
+$('#setup').onclick = () => $('#panel').classList.toggle('open');
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
+  if (e.key === 'ArrowRight') seek(t + 2); if (e.key === 'ArrowLeft') seek(t - 2);
+  if (e.key === 'Escape' && document.body.classList.contains('rec')) { if (rec) rec.stop(); else document.body.classList.remove('rec'), fit(); }
+});
+
+/* ---------- record: capture this tab into a .webm ---------- */
+$('#record').onclick = async () => {
+  if (!navigator.mediaDevices?.getDisplayMedia) return alert('This browser cannot record a tab. Use Windows Game Bar (Win + Alt + R) while the video plays.');
+  let stream;
+  try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1920, height: 1080 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include' }); }
+  catch { return; }
+  $('#guide').checked = false; cfg.guide = false; saveCfg();
+  document.body.classList.add('rec'); $('#panel').classList.remove('open'); fit();
+  const chunks = [], type = ['video/webm;codecs=vp9,opus', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x));
+  rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 12e6 });
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    stream.getTracks().forEach(x => x.stop()); setPlay(false); document.body.classList.remove('rec'); fit(); rec = null;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })); a.download = 'drawers-pitch.webm'; a.click();
+  };
+  seek(0); await new Promise(r => setTimeout(r, 1200));
+  rec.start(1000); setPlay(true);
+};
+
+/* ---------- fit stage to window ---------- */
+function fit() {
+  const ui = document.body.classList.contains('rec') ? 0 : 150;
+  document.documentElement.style.setProperty('--ui', ui + 'px');
+  const k = Math.min(innerWidth / 1920, (innerHeight - ui) / 1080);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${k})`;
+}
+addEventListener('resize', fit);
+
+/* ---------- boot ---------- */
+buildPanel(); fillDetails(); fit();
+SLOTS.forEach(([k]) => mountVideo(k, null));
+idb.then(() => Promise.all([...SLOTS.map(s => s[0]), 'vo', 'music'].map(async k => { const f = await getClip(k); if (f) load(k, f); }))).then(() => draw(true));
+draw(true); requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
