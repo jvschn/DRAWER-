@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRAWER$: turn your clutter into cash</title>
+<meta name="claude:search" content="A mobile-style app that photographs rooms, finds items, prices them for the second-hand market and recommends whether to sell, fix, swap, donate or recycle each one. It includes a marketplace with offers and chats, an impact tracker with badges, and accessibility options. Vibrant violet, pink and orange phone-frame design. This static copy runs in demo mode with example data.">
+<meta name="description" content="Snap your stuff, see what it's worth, and sell, fix, swap or give it away.">
+<meta name="theme-color" content="#7B5CFF">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <header class="topbar" id="topbar"></header>
+    <main id="view" tabindex="-1"></main>
+    <div id="sticky"></div>
+    <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="sheet"></div>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<input type="file" id="fileIn" accept="image/*" capture="environment" hidden>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

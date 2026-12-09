@@ -1,0 +1,10 @@
+{
+  "name": "DRAWER$",
+  "short_name": "DRAWER$",
+  "description": "Your home is a portfolio. Stop letting it depreciate.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFFBF5",
+  "theme_color": "#7B5CFF",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
