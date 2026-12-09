@@ -269,13 +269,21 @@ routes.home = () => {
 };
 
 /* ---------- Scan ---------- */
+// The AI accepts JPEG/PNG/WebP/GIF only. Draw anything else (e.g. the SVG example room) onto a canvas first.
+async function aiImage(photo) {
+  if (/^data:image\/(jpeg|png|webp|gif)/.test(photo.url)) return photo.url;
+  const img = await loadImg(photo.url), c = document.createElement('canvas');
+  c.width = photo.w || img.naturalWidth || 1000; c.height = photo.h || img.naturalHeight || 750;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .88);
+}
 async function runScan(photo, room) {
   ui.scan = { photo, room, loading: true, ids: [], error: null, demo: false }; render();
   const ready = await AI.status();
   let found, summary;
   try {
     if (!ready) throw Object.assign(new Error('demo'), { demo: true });
-    const r = await AI.call('scan', { image: photo.url, room });
+    const r = await AI.call('scan', { image: await aiImage(photo), room });
     found = r.items; summary = r.summary;
     if (!found.length) { ui.scan = { ...ui.scan, loading: false, error: "We couldn't spot any items. Try a brighter photo, a bit closer." }; return render(); }
     const pid = Photos.put(photo.url);

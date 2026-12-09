@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, network-first so updates show immediately.
-const CACHE = 'drawers-v3';
+const CACHE = 'drawers-v4';
 const SHELL = ['./', 'index.html', 'styles.css', 'data.js', 'store.js', 'app.js', 'icon.svg', 'manifest.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
