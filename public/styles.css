@@ -37,9 +37,11 @@ main:focus { outline: none; }
 .back { font-weight: 700; }
 
 /* Tab bar */
-.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 78px; background: var(--card); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 78px; background: var(--card); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
 .tab { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--ink2); min-height: 56px; justify-content: center; cursor: pointer; position: relative; }
 .tab svg { width: 26px; height: 26px; }
+.tab > span:not(.badge) { max-width: 100%; padding: 0 2px; text-align: center; line-height: 1.1; overflow-wrap: normal; }
+html[lang=ta] .tab { font-size: 10.5px; }
 .tab.on { color: var(--violet-d); }
 body.dark .tab.on { color: #B7A6FF; }
 .scanbtn { width: 68px; height: 68px; margin: -34px auto 0; border-radius: 50%; border: 5px solid var(--bg); background: var(--hero); color: #fff; box-shadow: 0 10px 30px rgba(255,79,163,.45); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; cursor: pointer; }

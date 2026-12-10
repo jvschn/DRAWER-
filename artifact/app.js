@@ -83,13 +83,13 @@ function confetti() {
 }
 function speak(text) {
   if (!('speechSynthesis' in window)) return toast('Read aloud is not supported on this browser.');
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text);
-  u.lang = { en: 'en-SG', zh: 'zh-CN', ms: 'ms-MY', ta: 'ta-IN' }[S().lang] || 'en-SG'; u.rate = .95; speechSynthesis.speak(u);
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(Tr.tr(text));
+  u.lang = Tr.locale(); const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-').startsWith(u.lang.slice(0, 2))); if (v) u.voice = v; u.rate = .95; speechSynthesis.speak(u);
 }
 function listen(input) {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!R) return toast('Voice input is not supported on this browser. Try Chrome.');
-  const r = new R(); r.lang = { en: 'en-SG', zh: 'zh-CN', ms: 'ms-MY', ta: 'ta-IN' }[S().lang]; r.interimResults = false;
+  const r = new R(); r.lang = Tr.locale(); r.interimResults = false;
   toast('Listening… say the brand or model'); r.onresult = e => { input.value = e.results[0][0].transcript; input.dispatchEvent(new Event('input')); }; r.onerror = () => toast("Didn't catch that. Try again."); r.start();
 }
 function rollUp(el, to, from) {
@@ -576,7 +576,7 @@ function leaderboard(u) {
 }
 function wrappedCanvas() {
   const d = Me.data(), now = new Date(), log = d.log.filter(e => new Date(e.ts).getMonth() === now.getMonth()), T = totals(log.length ? log : d.log);
-  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d'), ft = g.fillText.bind(g); g.fillText = (s, x, y) => ft(Tr.tr(String(s)), x, y);
   const gr = g.createLinearGradient(0, 0, 1080, 1350); gr.addColorStop(0, '#7B5CFF'); gr.addColorStop(.55, '#FF4FA3'); gr.addColorStop(1, '#FF8A3D'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
   g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(950, 120, 260, 0, 7); g.fill(); g.beginPath(); g.arc(100, 1250, 220, 0, 7); g.fill();
   g.fillStyle = '#fff'; g.font = '800 64px "Plus Jakarta Sans", sans-serif'; g.fillText('DRAWER$', 80, 140);
@@ -603,8 +603,7 @@ routes.settings = () => {
       <label class="switch">Read advice aloud automatically<input type="checkbox" data-act="set" data-k="autoSpeak" ${s.autoSpeak ? 'checked' : ''}></label>
       <label class="switch"><span>Downsizing mode<div class="muted small">For moving home: one thing at a time, big buttons.</div></span><input type="checkbox" data-act="set" data-k="downsize" ${s.downsize ? 'checked' : ''}></label>
       <label class="switch">Sounds<input type="checkbox" data-act="set" data-k="sound" ${s.sound ? 'checked' : ''}></label>
-      <label class="f" for="lg">Language</label><select id="lg" class="input" data-act="lang">${Object.entries({ en: 'English', zh: '中文', ms: 'Bahasa Melayu', ta: 'தமிழ்' }).map(([k, v]) => `<option value="${k}" ${s.lang === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-      <p class="muted small">Menus and advice titles are translated; details are in English for now.</p></div>
+      <label class="f" for="lg">Language</label><select id="lg" class="input" data-act="lang">${Object.entries({ en: 'English', zh: '中文', ms: 'Bahasa Melayu', ta: 'தமிழ்' }).map(([k, v]) => `<option value="${k}" ${s.lang === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     <div class="card"><h3>AI</h3><p id="aist" class="muted">Checking…</p></div>
     <div class="card"><h3>Your data</h3><p class="muted small">${Cloud.on ? 'Your stuff, photos and history are private to your account and sync to your other devices. Market listings are shared with other users.' : 'Your stuff and history stay on this device. Market listings are shared with other users.'}</p>
       <div class="row wrap"><button class="btn ghost sm" data-act="replayOnb">Show the intro again</button><button class="btn ghost sm" data-act="clearExample">Remove example items</button><button class="btn coral sm" data-act="reset">Delete my stuff & history</button></div></div>` };
@@ -788,7 +787,7 @@ const A = {
   leaveBoard: () => { Users.update({ leaderboard: false }); render(true); },
   /* settings */
   set: el => { Me.patch(d => d.settings[el.dataset.k] = el.checked); applySettings(); render(true); },
-  lang: el => { Me.patch(d => d.settings.lang = el.value); render(true); },
+  lang: el => { Me.patch(d => d.settings.lang = el.value); applySettings(); render(true); },
   rename: () => { const n = $('#un').value.trim(); if (!n) return; Users.update({ name: n.slice(0, 24) }); toast('Saved.'); render(true); },
   switchUser: el => { Users.use(el.dataset.id); ui = { ...ui, scan: null, edit: null, texts: {}, lastWorth: 0, lastMade: 0 }; applySettings(); toast('Switched to ' + Users.current().name); render(); },
   newUser: () => sheet(`<h2>New account</h2><label class="f" for="nn">Name</label><input id="nn" class="input" maxlength="24" placeholder="e.g. Mei Ling"><button class="btn primary full" style="margin-top:12px" data-act="createUser">Create</button>`),
@@ -862,7 +861,7 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('open')) closeSheet(); });
 
-function applySettings() { const s = S(); document.body.classList.toggle('large', !!s.large); document.body.classList.toggle('dark', !!s.dark); document.documentElement.lang = { en: 'en', zh: 'zh', ms: 'ms', ta: 'ta' }[s.lang] || 'en'; }
+function applySettings() { const s = S(); Tr.refresh(); document.body.classList.toggle('large', !!s.large); document.body.classList.toggle('dark', !!s.dark); document.documentElement.lang = { en: 'en', zh: 'zh', ms: 'ms', ta: 'ta' }[s.lang] || 'en'; }
 const _settingsRoute = routes.settings;
 routes.settings = (...a) => { after.push(async () => { const ok = await AI.status(), el = $('#aist'); if (el) el.innerHTML = ok ? `✅ Connected to ${/gemini/i.test(AI.model) ? 'Gemini' : 'Claude'} (${esc(AI.model)}). Scans and prices use live AI.` : '🧪 Demo mode: the AI isn\'t connected, so scans use the example room and texts use templates. Add a free GEMINI_API_KEY to .env and restart the server to turn it on.'; }); return _settingsRoute(...a); };
 

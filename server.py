@@ -230,24 +230,40 @@ def image_block(data_url):
     return {"type": "image", "source": {"type": "base64", "media_type": media, "data": data}}
 
 
+LANGS = {"zh": "Simplified Chinese", "ms": "Malay (Bahasa Melayu)", "ta": "Tamil"}
+
+
+def in_lang(prompt, body, json_reply=True):
+    """Ask for the user's app language. JSON keys, enum values and brand/model names stay as they are."""
+    lang = LANGS.get(body.get("lang"))
+    if not lang:
+        return prompt
+    if json_reply:
+        return prompt + (f"\nLANGUAGE: the user reads {lang}. Write every free-text value (summary, name, sub, timing, fix, hazard, note) in {lang}. "
+                         f'"name" too: describe the thing in {lang} (e.g. "Desk lamp" and "TV" must be written in {lang}); only the brand '
+                         'and model words themselves stay as printed. Keep JSON keys, the "brand" and "model" fields, and the fixed '
+                         'values of "cat", "cond" and "conf" in English.')
+    return prompt + f"\nWrite the whole reply in {lang}, in plain everyday words. Keep brand and model names as they are. Prices are in SGD."
+
+
 def handle_ai(kind, body):
     if kind == "scan":
         out = parse_json(ask_ai([image_block(body["image"]),
-                                     {"type": "text", "text": SCAN_PROMPT.format(room=body.get("room", "unknown"))}]))
+                                     {"type": "text", "text": in_lang(SCAN_PROMPT.format(room=body.get("room", "unknown")), body)}]))
         items = [clamp_item(i) for i in (out.get("items") or [])[:12] if isinstance(i, dict)]
         return {"summary": str(out.get("summary", ""))[:300], "items": items}
     if kind == "reprice":
         content = []
         if body.get("crop"):
             content.append(image_block(body["crop"]))
-        content.append({"type": "text", "text": REPRICE_PROMPT.format(**{k: str(body.get(k, ""))[:200] for k in
-                                                                        ("brand", "model", "details", "name", "cond")})})
+        content.append({"type": "text", "text": in_lang(REPRICE_PROMPT.format(**{k: str(body.get(k, ""))[:200] for k in
+                                                                        ("brand", "model", "details", "name", "cond")}), body)})
         return clamp_item(parse_json(ask_ai(content, 2000)))
     if kind == "label":
         out = parse_json(ask_ai([image_block(body["image"]), {"type": "text", "text": LABEL_PROMPT}], 1000))
         return {k: str(out.get(k, ""))[:120] for k in ("brand", "model", "details")}
     if kind in TEXT_PROMPTS:
-        text = ask_ai(TEXT_PROMPTS[kind].format(ctx=str(body.get("ctx", ""))[:2000]), 1500)
+        text = ask_ai(in_lang(TEXT_PROMPTS[kind].format(ctx=str(body.get("ctx", ""))[:2000]), body, False), 1500)
         return {"text": text.replace("**", "").replace("#", "").strip()}
     raise ValueError("unknown request")
 

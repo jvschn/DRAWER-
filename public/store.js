@@ -317,15 +317,16 @@ const AI = {
   async status() { if (this.ready !== null) return this.ready; try { const j = await (await fetch('/api/status')).json(); this.ready = j.ai; this.model = j.model; } catch { this.ready = false; } return this.ready; },
   async call(kind, body) {
     if (!navigator.onLine) throw new Error("You're offline. Try again when you're connected.");
-    const r = await fetch('/api/ai/' + kind, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch('/api/ai/' + kind, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, lang: Me.data().settings.lang }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.error || 'The AI is busy. Please try again.'); e.demo = j.demo; throw e; }
     return j;
   },
   /* Demo-mode text so every button still works without an AI connection. */
-  demoText(kind, ctx) {
+  demoText(kind, ctx) { return Tr.tr(this.demoTextEn(kind, ctx)); },
+  demoTextEn(kind, ctx) {
     const it = ctx.item || {};
-    if (kind === 'listing' || kind === 'improve') return `${it.name}${it.model && !it.name.includes(it.model) ? ' (' + it.model + ')' : ''} – ${money(Math.round(value(it)))}\n\nCondition: ${it.cond}${it.sub ? ', ' + it.sub : ''}.\nSelling because I don't use it any more.\nPrice is fair for the condition, small nego OK.\nSelf-collect at a nearby MRT station. Cash or PayNow on meet-up, check the item first.`;
+    if (kind === 'listing' || kind === 'improve') return `${it.name}${it.model && !it.name.includes(it.model) ? ' (' + it.model + ')' : ''} – ${money(Math.round(value(it)))}\n\nCondition: ${Tr.tr(it.cond)}${it.sub ? ', ' + Tr.tr(it.sub) : ''}.\nSelling because I don't use it any more.\nPrice is fair for the condition, small nego OK.\nSelf-collect at a nearby MRT station. Cash or PayNow on meet-up, check the item first.`;
     if (kind === 'repair') return `Safety first: unplug it and keep children away while you work.\n\nParts: ${it.fix ? it.fix.toLowerCase() : 'replacement part'} (about ${money(it.fixCost || 5)} online or at a hardware shop). Tools: a screwdriver.\n\n1. Unplug it and lay it on a towel.\n2. Take a photo before you open anything, so you know how it goes back.\n3. Remove the screws or clip holding the broken part.\n4. Fit the new part and tighten it gently.\n5. Put it back together and test it for 5 minutes.\n\nNot sure? Bring it to a Repair Kopitiam session. Volunteers will fix it with you for free.`;
     if (kind === 'bundle') return ctx.text;
     if (kind === 'negotiate') return ctx.text;
