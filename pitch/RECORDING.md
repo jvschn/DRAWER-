@@ -1,5 +1,18 @@
 # Making the DRAWER$ pitch video
 
+## Quick start (clips already recorded)
+The app clips a, b, d, e, h and f+g are already in `pitch/clips/`, recorded automatically from the real app. To play the video with them:
+```powershell
+cd pitch; py -m http.server 8002
+```
+Then open http://localhost:8002 in Chrome. The clips and their start points load by themselves.
+
+To re-record clips, run `py server.py` (port 8000) and a local-mode copy on port 8001, then `py pitch/record_clips.py` (or name slots, e.g. `py pitch/record_clips.py c`). Clip c needs your photo saved as `pitch/room.jpg`.
+
+You still need to add your voiceover and music in ⚙ Clips & details.
+
+## Doing it by hand
+
 `pitch/index.html` is the whole 3:00 video: animated scenes, captions burned in, and a phone frame where each of your screen recordings plays at the right moment.
 
 ## 1. Get the app on your phone

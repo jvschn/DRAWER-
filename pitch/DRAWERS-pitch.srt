@@ -1,0 +1,167 @@
+1
+00:00:00,500 --> 00:00:04,500
+Raise your hand if there's an old phone in a drawer at home.
+
+2
+00:00:04,500 --> 00:00:07,500
+Most of us have one.
+
+3
+00:00:07,500 --> 00:00:14,500
+And every month it sits there, it's losing money.
+
+4
+00:00:15,500 --> 00:00:19,000
+DRAWER$ is for everyday households:
+
+5
+00:00:19,000 --> 00:00:23,500
+busy families, seniors downsizing, students on the move.
+
+6
+00:00:23,500 --> 00:00:27,500
+Their homes are full of things they don't use,
+
+7
+00:00:27,500 --> 00:00:31,500
+because they don't know what it's worth, selling is a hassle,
+
+8
+00:00:31,500 --> 00:00:35,000
+and broken things have nowhere to go.
+
+9
+00:00:35,000 --> 00:00:40,000
+Meanwhile Singapore's only landfill is expected to be full around 2035,
+
+10
+00:00:40,000 --> 00:00:44,500
+and household recycling is stuck at 11 percent.
+
+11
+00:00:45,500 --> 00:00:48,500
+So we built DRAWER$.
+
+12
+00:00:48,500 --> 00:00:51,000
+Snap one photo.
+
+13
+00:00:51,000 --> 00:00:55,000
+See what everything is worth, and what waiting costs you.
+
+14
+00:00:55,000 --> 00:00:59,500
+Then give each thing its best next life in one tap.
+
+15
+00:01:00,000 --> 00:01:03,500
+Here's the real app.
+
+16
+00:01:03,500 --> 00:01:07,500
+I scan my room, and the AI finds each item,
+
+17
+00:01:07,500 --> 00:01:11,800
+reads the brand and model, and prices it for Singapore's second-hand market.
+
+18
+00:01:12,000 --> 00:01:16,000
+It tells me my stuff is worth over a thousand dollars,
+
+19
+00:01:16,000 --> 00:01:19,500
+that I'm losing about twenty-four dollars a month,
+
+20
+00:01:19,500 --> 00:01:22,000
+and what to do first.
+
+21
+00:01:22,000 --> 00:01:26,800
+It even warns me my swollen power bank is a fire risk.
+
+22
+00:01:27,000 --> 00:01:31,000
+Every item gets one clear answer in plain words.
+
+23
+00:01:31,000 --> 00:01:35,500
+I can correct the model, hear the advice read aloud,
+
+24
+00:01:35,500 --> 00:01:40,000
+get a ready-made ad and a bundle tip,
+
+25
+00:01:40,000 --> 00:01:44,800
+and see where to drop off e-waste.
+
+26
+00:01:45,000 --> 00:01:49,500
+Then I sell it on our built-in market,
+
+27
+00:01:49,500 --> 00:01:57,800
+and my impact updates instantly, with badges and even a block leaderboard.
+
+28
+00:01:58,000 --> 00:02:04,800
+And it works in English, Chinese, Malay and Tamil.
+
+29
+00:02:05,200 --> 00:02:08,500
+The AI does the three hard parts.
+
+30
+00:02:08,500 --> 00:02:13,500
+It sees: items, brands, condition and hazards, from a room photo or a label.
+
+31
+00:02:13,500 --> 00:02:17,500
+It values: resale prices, how fast things lose value, and the best time to sell.
+
+32
+00:02:17,500 --> 00:02:21,000
+And it acts: it picks the best next life, writes the ad, suggests bundles,
+
+33
+00:02:21,000 --> 00:02:23,800
+coaches repairs, and even checks things before you buy them.
+
+34
+00:02:23,800 --> 00:02:25,000
+You can always correct it.
+
+35
+00:02:25,300 --> 00:02:30,000
+One example home had a thousand dollars of forgotten value.
+
+36
+00:02:30,000 --> 00:02:35,500
+Across ten thousand homes, that's around ten million dollars back in people's pockets
+
+37
+00:02:35,500 --> 00:02:40,000
+and hundreds of tonnes kept out of the incinerator.
+
+38
+00:02:40,000 --> 00:02:44,500
+It's free for users, works in any phone browser,
+
+39
+00:02:44,500 --> 00:02:49,800
+and next we want to pilot it with an HDB town and e-waste partners.
+
+40
+00:02:50,500 --> 00:02:54,500
+Every home is a portfolio.
+
+41
+00:02:54,500 --> 00:02:57,000
+Let's stop letting it depreciate.
+
+42
+00:02:57,000 --> 00:02:59,800
+This is DRAWER$.

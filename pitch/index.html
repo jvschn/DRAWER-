@@ -466,8 +466,48 @@ addEventListener('resize', fit);
 /* ---------- boot ---------- */
 buildPanel(); fillDetails(); fit();
 SLOTS.forEach(([k]) => mountVideo(k, null));
-idb.then(() => Promise.all([...SLOTS.map(s => s[0]), 'vo', 'music'].map(async k => { const f = await getClip(k); if (f) load(k, f); }))).then(() => draw(true));
-draw(true); requestAnimationFrame(tick);
+// Clips added by hand (saved in this browser) win; otherwise use the recordings in clips/ when served over http.
+async function autoClips() {
+  try { const m = await (await fetch('clips/start_at.json')).json(); Object.entries(m).forEach(([k, v]) => { if (cfg['trim_' + k] == null) cfg['trim_' + k] = v; }); buildPanel(); } catch {}
+  await Promise.all(SLOTS.map(async ([k]) => {
+    if (media[k]) return;
+    try { const r = await fetch('clips/' + k + '.webm'); if (r.ok) load(k, new File([await r.blob()], k + '.webm (from clips/)', { type: 'video/webm' })); } catch {}
+  }));
+}
+/* ---------- render mode (?render=<frames URL>): every visual is a pure function of t, for frame-by-frame export ---------- */
+const RENDER = new URLSearchParams(location.search).get('render');
+if (RENDER) {
+  document.body.classList.add('rec');
+  const st = document.createElement('style');
+  st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}#stage{left:0!important;top:0!important;transform:none!important}#cap{transition:none}';
+  document.head.appendChild(st);
+  ['#testers', '#quote', '#link', '#team'].forEach(q => { if (/^\[/.test($(q).textContent)) $(q).textContent = ''; });
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const back = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+  window.__cues = CUES;
+  window.renderAt = async (time, manifest) => {
+    t = time; lastCue = -1; draw(true);
+    scenes.forEach(sc => { const a = +sc.dataset.s, e = +sc.dataset.e; let o = 0;
+      if (t >= a && t < e) o = a === 0 ? 1 : clamp((t - a) / .35); else if (t >= e && t < e + .35) o = 1 - (t - e) / .35;
+      sc.style.opacity = o; sc.style.visibility = o > 0 ? 'visible' : 'hidden'; sc.style.zIndex = t >= a && t < e ? 2 : 1; });
+    appear.forEach(el => { const d = t - +el.dataset.at, pop = el.classList.contains('pop');
+      if (d < 0) { el.style.opacity = 0; el.style.transform = pop ? 'scale(.3) rotate(-14deg)' : 'translateY(28px) scale(.98)'; return; }
+      const e = back(clamp(d / .55)); el.style.opacity = clamp(d / .45);
+      el.style.transform = pop ? `scale(${.3 + .7 * e}) rotate(${-14 + 8 * e}deg)` : `translateY(${28 * (1 - e)}px) scale(${.98 + .02 * e})`; });
+    await Promise.all(SLOTS.map(async ([k, , a, e]) => {
+      const m = manifest[k], box = $(`[data-slot="${k}"] .screen`); if (!m || !box) return;
+      let img = box.querySelector('img');
+      if (!img) { box.innerHTML = ''; img = new Image(); img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; box.appendChild(img); }
+      if (t < a - .1 || t >= e + .4) return;
+      const idx = Math.min(m.n, Math.max(1, Math.floor((t - a) * m.fps) + 1)), src = RENDER + k + '/' + String(idx).padStart(5, '0') + '.png';
+      if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; try { await img.decode(); } catch {} }
+    }));
+    return true;
+  };
+} else {
+  idb.then(() => Promise.all([...SLOTS.map(s => s[0]), 'vo', 'music'].map(async k => { const f = await getClip(k); if (f) load(k, f); }))).then(autoClips).then(() => draw(true));
+  draw(true); requestAnimationFrame(tick);
+}
 }
 </script>
 </body>
